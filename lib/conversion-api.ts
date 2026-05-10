@@ -31,29 +31,59 @@ export async function convertToHistoricalKana(
       };
     }
 
-    const response = await fetch(`${API_BASE_URL}/api/convert-kana`, {
+    console.log("[Conversion API] Starting conversion request");
+    console.log("[Conversion API] API_BASE_URL:", API_BASE_URL);
+    console.log("[Conversion API] Input text:", modernText);
+
+    const url = `${API_BASE_URL}/api/convert-kana`;
+    console.log("[Conversion API] Full URL:", url);
+
+    const requestBody = JSON.stringify({
+      text: modernText.trim()
+    });
+    console.log("[Conversion API] Request body:", requestBody);
+
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        text: modernText.trim()
-      })
+      body: requestBody
+    });
+
+    console.log("[Conversion API] Response status:", response.status);
+    console.log("[Conversion API] Response headers:", {
+      contentType: response.headers.get("content-type"),
+      contentLength: response.headers.get("content-length")
     });
 
     if (!response.ok) {
-      throw new Error(`API error: ${response.status}`);
+      const errorText = await response.text();
+      console.error("[Conversion API] Error response body:", errorText);
+      throw new Error(`API error: ${response.status} - ${errorText}`);
     }
 
     const data = (await response.json()) as ConversionResponse;
+    console.log("[Conversion API] Success response:", data);
     return data;
   } catch (error) {
-    console.error("Conversion API error:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("[Conversion API] Error:", errorMessage);
+    console.error("[Conversion API] Full error object:", error);
+    
+    // ネットワークエラーの詳細判定
+    if (error instanceof TypeError) {
+      console.error("[Conversion API] TypeError - likely network issue");
+      if (errorMessage.includes("Failed to fetch")) {
+        console.error("[Conversion API] Network request failed - check if server is running");
+      }
+    }
+    
     return {
       success: false,
       modern: modernText,
       historical: "",
-      error: "変換に失敗しました。もう一度お試しください。"
+      error: `変換に失敗しました: ${errorMessage}`
     };
   }
 }

@@ -1,5 +1,5 @@
 import { ScrollView, Text, View, TextInput, Pressable, Alert } from "react-native";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 
@@ -18,7 +18,35 @@ export default function HomeScreen() {
   const [historicalText, setHistoricalText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [serverStatus, setServerStatus] = useState<"unknown" | "online" | "offline">("unknown");
   const { addToHistory } = useConversionHistory();
+
+  // サーバー接続状態を確認
+  useEffect(() => {
+    checkServerStatus();
+  }, []);
+
+  const checkServerStatus = async () => {
+    try {
+      const apiUrl = process.env.EXPO_PUBLIC_API_URL || "http://127.0.0.1:3000";
+      console.log("[Server Check] Checking server at:", apiUrl);
+      
+      const response = await fetch(`${apiUrl}/api/health`, {
+        method: "GET"
+      });
+      
+      if (response.ok) {
+        console.log("[Server Check] Server is online");
+        setServerStatus("online");
+      } else {
+        console.log("[Server Check] Server returned status:", response.status);
+        setServerStatus("offline");
+      }
+    } catch (err) {
+      console.error("[Server Check] Failed:", err);
+      setServerStatus("offline");
+    }
+  };
 
   const handleConvert = async () => {
     if (!modernText.trim()) {
@@ -106,6 +134,38 @@ export default function HomeScreen() {
             </Text>
           </View>
 
+          {/* サーバー状態インジケーター */}
+          <View
+            className="p-3 rounded-lg flex-row items-center gap-2"
+            style={{
+              backgroundColor:
+                serverStatus === "online"
+                  ? colors.success
+                  : serverStatus === "offline"
+                  ? colors.error
+                  : colors.warning
+            }}
+          >
+            <View
+              className="w-3 h-3 rounded-full"
+              style={{
+                backgroundColor:
+                  serverStatus === "online"
+                  ? "white"
+                  : serverStatus === "offline"
+                  ? "white"
+                  : "white"
+              }}
+            />
+            <Text className="text-white text-xs font-semibold">
+              {serverStatus === "online"
+                ? "サーバー: オンライン"
+                : serverStatus === "offline"
+                ? "サーバー: オフライン"
+                : "サーバー: 確認中..."}
+            </Text>
+          </View>
+
           {/* 入力エリア */}
           <View className="gap-2">
             <Text
@@ -134,20 +194,27 @@ export default function HomeScreen() {
           {/* エラーメッセージ */}
           {error ? (
             <View
-              className="p-3 rounded-lg"
+              className="p-3 rounded-lg gap-2"
               style={{ backgroundColor: colors.error }}
             >
-              <Text className="text-white text-sm">{error}</Text>
+              <Text className="text-white text-sm font-semibold">エラー</Text>
+              <Text className="text-white text-xs">{error}</Text>
+              {serverStatus === "offline" && (
+                <Text className="text-white text-xs mt-2 font-semibold">
+                  💡 ヒント: サーバーがオフラインです。開発マシンでサーバーが起動しているか確認してください。
+                </Text>
+              )}
             </View>
           ) : null}
 
           {/* 変換ボタン */}
           <Pressable
             onPress={handleConvert}
-            disabled={isLoading}
+            disabled={isLoading || serverStatus === "offline"}
             style={({ pressed }) => [
               {
-                backgroundColor: colors.primary,
+                backgroundColor:
+                  serverStatus === "offline" ? colors.muted : colors.primary,
                 opacity: pressed ? 0.8 : 1,
                 transform: [{ scale: pressed ? 0.97 : 1 }]
               }
@@ -186,37 +253,47 @@ export default function HomeScreen() {
               </View>
 
               {/* アクションボタン */}
-              <View className="gap-2">
+              <View className="flex-row gap-2">
                 <Pressable
                   onPress={handleCopy}
                   style={({ pressed }) => [
                     {
+                      flex: 1,
+                      paddingVertical: 12,
+                      paddingHorizontal: 12,
+                      borderRadius: 8,
                       backgroundColor: colors.primary,
                       opacity: pressed ? 0.8 : 1
                     }
                   ]}
-                  className="p-3 rounded-lg items-center"
                 >
-                  <Text className="text-white font-semibold">コピー</Text>
+                  <Text className="text-white font-semibold text-center text-sm">
+                    コピー
+                  </Text>
                 </Pressable>
 
                 <Pressable
                   onPress={handleSave}
                   style={({ pressed }) => [
                     {
+                      flex: 1,
+                      paddingVertical: 12,
+                      paddingHorizontal: 12,
+                      borderRadius: 8,
                       backgroundColor: colors.primary,
                       opacity: pressed ? 0.8 : 1
                     }
                   ]}
-                  className="p-3 rounded-lg items-center"
                 >
-                  <Text className="text-white font-semibold">履歴に保存</Text>
+                  <Text className="text-white font-semibold text-center text-sm">
+                    保存
+                  </Text>
                 </Pressable>
               </View>
             </View>
           ) : null}
 
-          {/* 使い方ガイド */}
+          {/* 使用方法 */}
           <View
             className="p-4 rounded-lg gap-2"
             style={{ backgroundColor: colors.surface }}
@@ -225,7 +302,7 @@ export default function HomeScreen() {
               className="text-sm font-semibold"
               style={{ color: colors.foreground }}
             >
-              使い方
+              使用方法
             </Text>
             <Text
               className="text-xs leading-relaxed"
@@ -234,7 +311,7 @@ export default function HomeScreen() {
               1. 上のテキストボックスに現代文を入力してください{"\n"}
               2. 「変換する」ボタンをタップします{"\n"}
               3. 旧仮名遣いに変換された結果が表示されます{"\n"}
-              4. 「コピー」で結果をコピー、「履歴に保存」で保存できます
+              4. 「コピー」で結果をコピー、「保存」で履歴に追加できます
             </Text>
           </View>
         </View>
