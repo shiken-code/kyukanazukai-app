@@ -4,16 +4,16 @@ import { useState } from "react";
 import { ScreenContainer } from "@/components/screen-container";
 import { useColors } from "@/hooks/use-colors";
 import {
-  conversionRules,
+  basicRules,
   verbConjugations,
   kanjiPairs,
   repeatMarks,
   hentaiKanaExamples,
-  basicRules,
+  classicalSamples,
   conjugationTerms
 } from "@/lib/learning-data";
 
-type TabType = "rules" | "conjugation" | "kanji" | "repeat" | "hentai";
+type TabType = "rules" | "conjugation" | "kanji" | "repeat" | "hentai" | "classical";
 
 /**
  * 学習資料画面 - 旧仮名遣いの学習用資料
@@ -86,7 +86,7 @@ export default function LearningScreen() {
           </Text>
 
           <View className="gap-2">
-            <View className="flex-row justify-between">
+            <View className="flex-row justify-between gap-2">
               <View className="flex-1">
                 <Text
                   className="text-xs font-semibold mb-1"
@@ -115,9 +115,6 @@ export default function LearningScreen() {
                   {verb.conjugations.renyoukei}
                 </Text>
               </View>
-            </View>
-
-            <View className="flex-row justify-between">
               <View className="flex-1">
                 <Text
                   className="text-xs font-semibold mb-1"
@@ -132,6 +129,9 @@ export default function LearningScreen() {
                   {verb.conjugations.shuushikei}
                 </Text>
               </View>
+            </View>
+
+            <View className="flex-row justify-between gap-2">
               <View className="flex-1">
                 <Text
                   className="text-xs font-semibold mb-1"
@@ -146,9 +146,6 @@ export default function LearningScreen() {
                   {verb.conjugations.rentaikei}
                 </Text>
               </View>
-            </View>
-
-            <View className="flex-row justify-between">
               <View className="flex-1">
                 <Text
                   className="text-xs font-semibold mb-1"
@@ -185,50 +182,34 @@ export default function LearningScreen() {
   );
 
   const renderKanjiTab = () => (
-    <View className="gap-2">
+    <View className="gap-3">
       {kanjiPairs.map((pair, idx) => (
         <View
           key={idx}
-          className="p-3 rounded-lg border flex-row justify-between items-center"
+          className="p-3 rounded-lg flex-row justify-between items-center border"
           style={{
             borderColor: colors.border,
             backgroundColor: colors.surface
           }}
         >
-          <View className="flex-1">
-            <Text
-              className="text-xs font-semibold"
-              style={{ color: colors.muted }}
-            >
-              現代
-            </Text>
-            <Text
-              className="text-lg font-bold"
-              style={{ color: colors.foreground }}
-            >
-              {pair.modern}
-            </Text>
-          </View>
           <Text
-            className="text-2xl"
+            className="text-lg font-semibold"
+            style={{ color: colors.foreground }}
+          >
+            {pair.modern}
+          </Text>
+          <Text
+            className="text-sm"
             style={{ color: colors.muted }}
           >
             →
           </Text>
-          <View className="flex-1 items-flex-end">
-            <Text
-              className="text-xs font-semibold"
-              style={{ color: colors.muted }}
-            >
-              旧字体
-            </Text>
-            <Text
-              className="text-lg font-bold"
-              style={{ color: colors.foreground }}
-            >
-              {pair.historical}
-            </Text>
-          </View>
+          <Text
+            className="text-lg font-semibold"
+            style={{ color: colors.primary }}
+          >
+            {pair.historical}
+          </Text>
         </View>
       ))}
     </View>
@@ -245,28 +226,26 @@ export default function LearningScreen() {
             backgroundColor: colors.surface
           }}
         >
-          <View className="flex-row items-center gap-3 mb-2">
+          <View className="flex-row items-center gap-2 mb-2">
             <Text
-              className="text-3xl font-bold"
+              className="text-2xl font-bold"
               style={{ color: colors.primary }}
             >
               {mark.character}
             </Text>
-            <View className="flex-1">
-              <Text
-                className="text-base font-bold"
-                style={{ color: colors.foreground }}
-              >
-                {mark.name}
-              </Text>
-              <Text
-                className="text-xs"
-                style={{ color: colors.muted }}
-              >
-                {mark.usage}
-              </Text>
-            </View>
+            <Text
+              className="text-base font-bold"
+              style={{ color: colors.foreground }}
+            >
+              {mark.name}
+            </Text>
           </View>
+          <Text
+            className="text-sm mb-2"
+            style={{ color: colors.muted }}
+          >
+            {mark.usage}
+          </Text>
           <Text
             className="text-sm"
             style={{ color: colors.foreground }}
@@ -280,7 +259,7 @@ export default function LearningScreen() {
 
   const renderHentaiTab = () => (
     <View className="gap-4">
-      {hentaiKanaExamples.map((kana, idx) => (
+      {hentaiKanaExamples.map((hentai, idx) => (
         <View
           key={idx}
           className="p-4 rounded-lg border"
@@ -289,25 +268,76 @@ export default function LearningScreen() {
             backgroundColor: colors.surface
           }}
         >
-          <View className="flex-row items-center gap-3 mb-2">
-            <Text
-              className="text-2xl font-bold"
-              style={{ color: colors.primary }}
-            >
-              {kana.kana}
-            </Text>
-            <Text
-              className="text-sm"
-              style={{ color: colors.muted }}
-            >
-              {kana.description}
-            </Text>
-          </View>
           <Text
-            className="text-sm"
+            className="text-lg font-bold mb-2"
+            style={{ color: colors.primary }}
+          >
+            「{hentai.kana}」の異体字
+          </Text>
+          <Text
+            className="text-sm mb-3"
+            style={{ color: colors.muted }}
+          >
+            {hentai.description}
+          </Text>
+          <View className="flex-row flex-wrap gap-2">
+            {hentai.variants.map((variant, vIdx) => (
+              <View
+                key={vIdx}
+                className="px-3 py-1 rounded border"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.background
+                }}
+              >
+                <Text
+                  className="text-sm font-semibold"
+                  style={{ color: colors.foreground }}
+                >
+                  {variant}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+
+  const renderClassicalTab = () => (
+    <View className="gap-4">
+      {classicalSamples.map((sample, idx) => (
+        <View
+          key={idx}
+          className="p-4 rounded-lg border"
+          style={{
+            borderColor: colors.border,
+            backgroundColor: colors.surface
+          }}
+        >
+          <Text
+            className="text-base font-bold mb-1"
             style={{ color: colors.foreground }}
           >
-            異体字: {kana.variants.join(" ")}
+            {sample.title}
+          </Text>
+          <Text
+            className="text-sm mb-3"
+            style={{ color: colors.muted }}
+          >
+            著者: {sample.author}
+          </Text>
+          <Text
+            className="text-sm mb-2"
+            style={{ color: colors.foreground }}
+          >
+            {sample.historical}
+          </Text>
+          <Text
+            className="text-xs"
+            style={{ color: colors.muted }}
+          >
+            {sample.explanation}
           </Text>
         </View>
       ))}
@@ -319,68 +349,82 @@ export default function LearningScreen() {
     { id: "conjugation", label: "活用表" },
     { id: "kanji", label: "旧字体" },
     { id: "repeat", label: "踊り字" },
-    { id: "hentai", label: "変体仮名" }
+    { id: "hentai", label: "変体仮名" },
+    { id: "classical", label: "古典サンプル" }
   ];
 
   return (
     <ScreenContainer className="p-4">
-      {/* ヘッダー */}
-      <View className="gap-2 mb-4">
-        <Text
-          className="text-3xl font-bold"
-          style={{ color: colors.foreground }}
-        >
-          学習資料
-        </Text>
-        <Text
-          className="text-sm"
-          style={{ color: colors.muted }}
-        >
-          旧仮名遣いの知識を深める
-        </Text>
-      </View>
-
-      {/* タブ */}
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className="mb-4 -mx-4 px-4"
+        contentContainerStyle={{ flexGrow: 1 }}
+        showsVerticalScrollIndicator={false}
       >
-        <View className="flex-row gap-2">
-          {tabs.map((tab) => (
-            <Pressable
-              key={tab.id}
-              onPress={() => setActiveTab(tab.id)}
-              style={({ pressed }) => [
-                {
-                  backgroundColor:
-                    activeTab === tab.id ? colors.primary : colors.surface,
-                  opacity: pressed ? 0.8 : 1
-                }
-              ]}
-              className="px-4 py-2 rounded-full"
+        <View className="flex-1 gap-4">
+          {/* ヘッダー */}
+          <View className="items-center gap-2 mb-2">
+            <Text
+              className="text-3xl font-bold"
+              style={{ color: colors.foreground }}
             >
-              <Text
-                className="text-sm font-semibold"
-                style={{
-                  color:
-                    activeTab === tab.id ? "white" : colors.foreground
-                }}
-              >
-                {tab.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </ScrollView>
+              学習資料
+            </Text>
+            <Text
+              className="text-sm"
+              style={{ color: colors.muted }}
+            >
+              旧仮名遣いの参考資料
+            </Text>
+          </View>
 
-      {/* コンテンツ */}
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {activeTab === "rules" && renderRulesTab()}
-        {activeTab === "conjugation" && renderConjugationTab()}
-        {activeTab === "kanji" && renderKanjiTab()}
-        {activeTab === "repeat" && renderRepeatTab()}
-        {activeTab === "hentai" && renderHentaiTab()}
+          {/* タブボタン */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="gap-2"
+            contentContainerStyle={{ gap: 8 }}
+          >
+            {tabs.map((tab) => (
+              <Pressable
+                key={tab.id}
+                onPress={() => setActiveTab(tab.id)}
+                style={({ pressed }) => [
+                  {
+                    paddingHorizontal: 12,
+                    paddingVertical: 8,
+                    borderRadius: 8,
+                    backgroundColor:
+                      activeTab === tab.id ? colors.primary : colors.surface,
+                    borderColor: colors.border,
+                    borderWidth: 1,
+                    opacity: pressed ? 0.8 : 1
+                  }
+                ]}
+              >
+                <Text
+                  className="text-sm font-semibold"
+                  style={{
+                    color:
+                      activeTab === tab.id
+                        ? colors.background
+                        : colors.foreground
+                  }}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+
+          {/* コンテンツ */}
+          <View className="flex-1">
+            {activeTab === "rules" && renderRulesTab()}
+            {activeTab === "conjugation" && renderConjugationTab()}
+            {activeTab === "kanji" && renderKanjiTab()}
+            {activeTab === "repeat" && renderRepeatTab()}
+            {activeTab === "hentai" && renderHentaiTab()}
+            {activeTab === "classical" && renderClassicalTab()}
+          </View>
+        </View>
       </ScrollView>
     </ScreenContainer>
   );
